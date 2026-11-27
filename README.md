@@ -5,7 +5,8 @@ Container: `aurena-scheduler` (startet alle `schedule_hours` h den Scraper-Lauf)
 
 ## Start
 1. In `config.json` `proxy_user` eintragen; `proxy_url` passt zum Container `proxy-rotator:8080`.
-2. `./make-secrets.sh` (Proxy-Passwort -> `secrets/proxy_password.txt`)
+2. `./make-secrets.sh` (Datei braucht Modus 644, sonst `Permission denied` im Container; ggf. `chmod 644 secrets/proxy_password.txt`)
+
 3. `docker compose up -d --build`   (Netzwerk `proxy_rotator_default` muss existieren)
 
 ## Befehle

@@ -117,9 +117,23 @@ def proxy_password(cfg):
         return cfg["proxy_password"]
     pfad = cfg.get("proxy_password_file")
     if pfad and os.path.exists(pfad):
-        with open(pfad, encoding="utf-8") as f:
-            return f.read().strip()
+        try:
+            with open(pfad, encoding="utf-8") as f:
+                return f.read().strip()
+        except PermissionError:
+            raise RuntimeError(
+                f"{pfad} nicht lesbar (Container läuft als uid 10001). Auf dem Host: "
+                "chmod 644 secrets/proxy_password.txt  und  docker compose up -d --force-recreate") from None
     return ""
+
+
+def _tls_verify(cfg):
+    """Wert für requests' verify bei Anfragen über den Proxy: CA-Datei, True oder False."""
+    if not cfg.get("proxy_verify_tls", True):
+        import urllib3
+        urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
+        return False
+    return cfg.get("proxy_ca_file") or True
 
 
 def build_proxy_url(cfg):
@@ -196,6 +210,7 @@ class HttpClient:
                 kw["json"] = json_body
             if use_proxy:
                 kw["proxies"] = {"http": self._proxy_url, "https": self._proxy_url}
+                kw["verify"] = _tls_verify(self.cfg)
                 if self.cfg["proxy_new_connection_per_request"]:
                     kw["headers"]["Connection"] = "close"
             r = sess.request(method, url, **kw)
@@ -323,6 +338,7 @@ def probe(cfg, url, via_proxy):
         if via_proxy:
             voll, _ = build_proxy_url(cfg)
             kw["proxies"] = {"http": voll, "https": voll}
+            kw["verify"] = _tls_verify(cfg)
         r = sess.get(url, **kw)
         return r.status_code, r.text[:120].strip()
     finally:
