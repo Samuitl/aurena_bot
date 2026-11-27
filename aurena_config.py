@@ -35,6 +35,9 @@ DEFAULT_CONFIG = {
     "proxy_password": "",                    # besser: proxy_password_file
     "proxy_password_file": "/run/secrets/proxy_password",
     "proxy_ca_file": "",                     # eigene CA (PEM) für Proxys, die HTTPS aufbrechen (z. B. /certs/proxy-ca.pem)
+    "proxy_cert_retries": 0,                 # 0 = Zertifikatsfehler zählen als Proxy-Ausfall (wie beim Willhaben-Scraper:
+                                             # steigende Pausen, neuer Tunnel). >0 = so oft schnell mit neuem Tunnel
+                                             # wiederholen, danach Fehler
     "proxy_verify_tls": True,                # False = Zertifikate über den Proxy NICHT prüfen (nur als Notlösung)
     "proxy_use_for": list(KINDS),            # für welche Anfragen der Proxy gilt
     "proxy_new_connection_per_request": False,   # True: jede Anfrage baut einen neuen Tunnel auf

@@ -233,7 +233,7 @@ class HttpClient:
         """tolerant=True: HTTP 4xx (außer 429) wird als Antwort zurückgegeben statt als Fehler."""
         cfg = self.cfg
         use_proxy = self.uses_proxy(kind)
-        netz = outage = sperren = bestaetigung = verboten = 0
+        netz = outage = sperren = bestaetigung = verboten = zertifikat = 0
         while True:
             self._limiter[kind].wait()
             try:
@@ -245,6 +245,21 @@ class HttpClient:
                                                 requests.exceptions.SSLError)):
                     if "407" in str(e):
                         raise HttpError(407, url, "Proxy-Zugangsdaten falsch") from e
+                    if cfg["proxy_cert_retries"] and "CERTIFICATE_VERIFY_FAILED" in str(e):
+                        # Nur mit proxy_cert_retries > 0 (Standard 0 = wie Willhaben: Proxy-Ausfall mit steigenden
+                        # Pausen). Der Proxy (oder ein Upstream) tauscht das Zertifikat aus. Bei einem Rotator
+                        # trifft das nur einen Teil der Knoten: ein paar Versuche über neue Tunnel,
+                        # danach klarer Fehler statt endlosem Warten.
+                        zertifikat += 1
+                        if zertifikat > cfg["proxy_cert_retries"]:
+                            raise HttpError(0, url, "Zertifikat über den Proxy nicht vertrauenswürdig. "
+                                            "proxy_ca_file (CA des Proxys) oder proxy_verify_tls=false setzen; "
+                                            "Details: python certcheck.py") from e
+                        log.warning("Zertifikatsfehler über den Proxy, neuer Tunnel (Versuch %d/%d)",
+                                    zertifikat, cfg["proxy_cert_retries"])
+                        self.reconnect()
+                        sleep(1)
+                        continue
                     outage += 1
                     grenze = cfg["proxy_outage_max_waits"]
                     if grenze and outage > grenze:
