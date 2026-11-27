@@ -1,0 +1,4 @@
+secrets/
+*.db
+*.db-*
+__pycache__/

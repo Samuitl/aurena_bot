@@ -1,0 +1,20 @@
+{
+  "db_file": "/data/aurena.db",
+  "archiv_db_file": "/data/aurena_archiv.db",
+  "bilder_dir": "/data/bilder",
+  "scheduler_state_file": "/data/scheduler.state.json",
+  "scheduler_heartbeat_file": "/data/scheduler.heartbeat",
+  "head_heartbeat_file": "/data/head.heartbeat",
+
+  "schedule_hours": 6,
+  "request_delay_seconds": 1.0,
+
+  "proxy_enabled": true,
+  "proxy_url": "http://proxy-rotator:8080",
+  "proxy_user": "DEIN_PROXY_BENUTZER",
+  "proxy_password_file": "/run/secrets/proxy_password",
+  "proxy_use_for": ["overview", "list", "bids", "detail", "images"],
+  "proxy_new_connection_per_request": false,
+
+  "head_image_retention_days": 30
+}
